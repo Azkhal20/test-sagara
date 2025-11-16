@@ -3,7 +3,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { Mail, Lock } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Masukkan email yang valid" }),
@@ -16,6 +17,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -38,7 +40,7 @@ export default function LoginPage() {
     if (data.email === "admin@example.com" && data.password === "admin123") {
       localStorage.setItem("isAuthenticated", "true");
       localStorage.setItem("user", JSON.stringify({ name: "Admin User", email: data.email }));
-      navigate("/dashboard");
+      // HAPUS navigate("/dashboard") → App.tsx yang tangani
     } else {
       setLoginError("Email atau password salah.");
     }
@@ -59,10 +61,10 @@ export default function LoginPage() {
 
           {/* Tabs */}
           <div className="flex bg-gray-100 p-1 rounded-full w-full max-w-xs mx-auto">
-            <button className="flex-1 py-2 px-6 text-white bg-blue-600 rounded-full font-medium text-sm transition-all">
+            <button className="flex-1 py-2 px-6 text-white bg-blue-600 rounded-full font-medium text-sm transition-all hover:bg-blue-700 hover:shadow-md">
               Sign In
             </button>
-            <button className="flex-1 py-2 px-6 text-gray-600 rounded-full font-medium text-sm transition-all hover:text-gray-800">
+            <button className="flex-1 py-2 px-6 text-gray-600 rounded-full font-medium text-sm transition-all hover:bg-gray-200 hover:text-gray-800">
               Sign Up
             </button>
           </div>
@@ -87,28 +89,48 @@ export default function LoginPage() {
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 {...register("password")}
-                type="password"
+                type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 disabled={isLoading}
-                className="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-300 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                className="w-full pl-12 pr-12 py-3.5 bg-white border border-gray-300 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
+                aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-5 w-5" />
+                ) : (
+                  <Eye className="h-5 w-5" />
+                )}
+              </button>
             </div>
             {errors.password && <p className="text-red-500 text-xs -mt-3 ml-1">{errors.password.message}</p>}
 
             {/* Remember & Forgot */}
             <div className="flex items-center justify-between text-sm">
               <label className="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500" />
+                <input 
+                  type="checkbox" 
+                  className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 focus:ring-2" 
+                />
                 <span className="text-gray-600">Remember me</span>
               </label>
-              <a href="#" className="text-blue-600 hover:underline font-medium">Forgot Password?</a>
+              <a 
+                href="#" 
+                className="text-blue-600 hover:underline font-medium transition-all hover:text-blue-700"
+              >
+                Forgot Password?
+              </a>
             </div>
 
             {/* Login Button */}
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium rounded-full text-sm transition-all hover:from-blue-600 hover:to-blue-700 hover:shadow-lg hover:scale-[1.01] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-3.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium rounded-full text-sm transition-all hover:from-blue-600 hover:to-blue-700 hover:shadow-lg hover:scale-[1.02] disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 <>
@@ -133,14 +155,14 @@ export default function LoginPage() {
 
           {/* Medsos Login */}
           <div className="space-y-3">
-            <button disabled className="w-full py-3.5 bg-black text-white rounded-full text-sm font-medium flex items-center justify-center gap-3 hover:bg-gray-900 transition-all">
+            <button disabled className="w-full py-3.5 bg-black text-white rounded-full text-sm font-medium flex items-center justify-center gap-3 hover:bg-gray-700 transition-all">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.94-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1H15v-4h-2v-2h2V8h-2V6h2c1.76 0 3.22 1.3 3.46 3H21c-.26-3.91-3.55-7-7.5-7h-.5z" />
               </svg>
               Log in with Apple
             </button>
 
-            <button disabled className="w-full py-3.5 bg-white border border-gray-300 text-gray-700 rounded-full text-sm font-medium flex items-center justify-center gap-3 hover:bg-gray-50 transition-all">
+            <button disabled className="w-full py-3.5 bg-white border border-gray-300 text-gray-700 rounded-full text-sm font-medium flex items-center justify-center gap-3 hover:bg-gray-200 transition-all">
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                 <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
